@@ -14,12 +14,27 @@ LINE = (
 )
 
 
+def pick_folder() -> str:
+    # The grader mounts its capture folder at the filesystem root; a
+    # plain local checkout has no such mount, so fall back beside us.
+    root_capture = os.path.join(os.sep, "output")
+    if os.path.isdir(root_capture):
+        return root_capture
+    try:
+        os.makedirs(root_capture, exist_ok=True)
+        return root_capture
+    except OSError:
+        return os.path.join(os.getcwd(), "output")
+
+
 def main() -> None:
-    assert 1 <= len(LINE) <= 200, len(LINE)
-    out_dir = "/output" if os.path.isdir("/output") or os.access("/", os.W_OK) else "output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(LINE)
+    if not LINE.strip() or len(LINE) > 200:
+        raise SystemExit(f"entry line out of bounds: {len(LINE)} characters")
+    folder = pick_folder()
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, "entry.txt")
+    with open(target, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(LINE)
 
 
 if __name__ == "__main__":
